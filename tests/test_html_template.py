@@ -144,7 +144,10 @@ class ArticleAgeDisplayTests(unittest.TestCase):
         self.assertEqual(format_relative_age(None), "")
 
     def test_archival_badge_shown_past_threshold(self):
-        now = datetime(2026, 9, 11, tzinfo=timezone.utc)
+        # render_article_card lit l'heure réelle : une date figée ici
+        # (2026-09-11) a fait vieillir l'article « récent » au-delà de
+        # ARCHIVAL_AGE_DAYS et cassé le scan quotidien du 8 au 28 nov.
+        now = datetime.now(timezone.utc)
         old_date = now - timedelta(days=ARCHIVAL_AGE_DAYS + 1)
 
         self.assertGreaterEqual(
@@ -158,7 +161,10 @@ class ArticleAgeDisplayTests(unittest.TestCase):
         self.assertIn("badge-archival", html_out)
 
     def test_archival_badge_absent_for_recent_article(self):
-        now = datetime(2026, 9, 11, tzinfo=timezone.utc)
+        # render_article_card lit l'heure réelle : une date figée ici
+        # (2026-09-11) a fait vieillir l'article « récent » au-delà de
+        # ARCHIVAL_AGE_DAYS et cassé le scan quotidien du 8 au 28 nov.
+        now = datetime.now(timezone.utc)
         recent_date = now - timedelta(days=2)
 
         html_out = render_article_card(
