@@ -1227,6 +1227,36 @@ def collect_articles(
             "Unknown",
         )
 
+        # Type "page" : les URLs à suivre sont listées dans sources.py
+        # (champ "pages"), sans page de liste à télécharger. Seul moyen
+        # de cibler une page précise d'un site dont les liens n'ont pas
+        # de titre exploitable (Amandiers : « En savoir plus »).
+        if str(source.get("type", "")).lower() == "page":
+            pages = [
+                page for page in (source.get("pages") or [])
+                if page.get("url")
+            ]
+            return {
+                "index": source_index,
+                "name": name,
+                "ok": bool(pages),
+                "articles": [
+                    build_article(
+                        source=source,
+                        title=page.get("title", ""),
+                        summary="",
+                        url=page["url"],
+                        published=page.get("date"),
+                    )
+                    for page in pages
+                ],
+                "error": "" if pages else "aucune page listée",
+                "fetch_time": 0.0,
+                "parse_time": 0.0,
+                "total_time": 0.0,
+                "from_cache": False,
+            }
+
         if not force_refresh:
             cached_articles = get_fresh_cached_articles(
                 source_cache,

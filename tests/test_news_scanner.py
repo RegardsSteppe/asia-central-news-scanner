@@ -659,6 +659,39 @@ class CollectArticlesTests(unittest.TestCase):
         )
         self.assertEqual(len(articles), 2)
 
+    @patch("news_scanner.fetch_url")
+    def test_page_source_emits_listed_pages_without_fetching(self, mock_fetch):
+        # Type "page" (Amandiers, 2026-12-21) : la page de liste du
+        # site ne donne que des liens « En savoir plus », donc l'URL et
+        # le titre viennent de sources.py et rien n'est téléchargé à la
+        # collecte.
+        with patch(
+            "news_scanner.SOURCES",
+            new=[
+                {
+                    "name": "Théâtre",
+                    "url": "https://theatre.example/",
+                    "type": "page",
+                    "language": "fr",
+                    "pages": [
+                        {
+                            "url": "https://theatre.example/saison/ivanov",
+                            "title": "Ivanov au Théâtre, 6-30 janvier",
+                        },
+                    ],
+                },
+                {"name": "Vide", "url": "https://vide.example/", "type": "page"},
+            ],
+        ):
+            articles, ok, total, skipped = collect_articles()
+
+        mock_fetch.assert_not_called()
+        self.assertEqual((ok, total), (1, 2))
+        self.assertEqual(len(articles), 1)
+        self.assertEqual(articles[0]["url"], "https://theatre.example/saison/ivanov")
+        self.assertEqual(articles[0]["title"], "Ivanov au Théâtre, 6-30 janvier")
+        self.assertEqual(articles[0]["source"], "Théâtre")
+
     @patch("news_scanner.diagnose_source_content")
     @patch("news_scanner.extract_links_from_html")
     @patch("news_scanner.fetch_url")
