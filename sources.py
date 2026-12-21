@@ -2032,6 +2032,49 @@ SOURCES = [
 
         "max_articles": 150,
     },
+
+    # ========================================================
+    # PAGES EXPLICITES (type "page")
+    #
+    # Ajout demandé le 2026-12-21 : Ivanov aux Amandiers, du 6 au 30
+    # janvier 2027. Le site du théâtre ne peut pas servir de page de
+    # liste : sur l'accueil, les liens vers Ivanov sont titrés
+    # « Offrez du théâtre ! » / « En savoir plus » ; sur /saison,
+    # extract_links_from_html retient 73 liens : 33 spectacles en double
+    # www/non-www (66 liens, tous titrés « En savoir plus ») et 7 pages
+    # institutionnelles. D'où une URL et un titre donnés à la main.
+    #
+    # Hors Asie centrale : regional_context faux → niveau E (audit,
+    # groupe « Autres »), jamais dans les sections A/B/C du site.
+    # ========================================================
+
+    {
+        "name": "Théâtre Nanterre-Amandiers",
+        "short_name": "Amandiers",
+        "profile": "culture",
+        "label": "Culture · théâtre",
+        "type": "page",
+        "language": "fr",
+
+        "url": "https://nanterre-amandiers.com/",
+
+        "pages": [
+            # Titre calé sur celui de la page (« Ivanov • Théâtre
+            # Nanterre-Amandiers ») : _page_matches_expected_title exige
+            # 30 % de mots communs. « Ivanov — Anton Tchekhov, mise en
+            # scène Jean-François Sivadier… » n'en avait que 11 % ;
+            # celui-ci 67 %. Le corps reste vide malgré tout : la page
+            # contient un <article> vide avant son <main> (10 465 car.),
+            # et extract_body prend le premier. Sans effet sur le
+            # niveau, E avec ou sans corps.
+            {
+                "url": "https://nanterre-amandiers.com/saison/saison-2026-2027/ivanov",
+                "title": "Ivanov (Tchekhov) au Théâtre Nanterre-Amandiers, 6-30 janvier 2027",
+            },
+        ],
+
+        "max_articles": 10,
+    },
 ]
 
 
@@ -2145,6 +2188,16 @@ SOURCE_PROFILES = {
             "articles de recherche sur l'Asie centrale (sociologie, "
             "science politique, surveillance numérique...). Contenu "
             "généraliste, pertinence jugée au cas par cas."
+        ),
+    },
+
+    "culture": {
+        "name": "Culture",
+        "description": (
+            "Lieu culturel suivi pour une page précise (type "
+            "\"page\"), hors ligne éditoriale. Absent de "
+            "PROFILE_GROUPS : apparaît dans le groupe « Autres » "
+            "de l'audit."
         ),
     },
 }
